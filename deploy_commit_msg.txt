@@ -1,6 +1,12 @@
-移除舊版 Word 移交手冊 2026_補課系統移交手冊_20261202.docx
+修正：查 zenclass 出席名單一律帶本精舍單位代碼（其他精舍原本會查到 0 筆）
 
-已由 2026_補課系統移交手冊_20261208.docx 取代，避免分院拿到舊版。
+- 原因：官方 class_attend_records 沒帶 unitId 時預設當成普宜（UNIT01071），
+  普印、普因等精舍用自己的班級代碼查，回傳 0 筆（普印 12/15 實測：官方 39 人報到、同步 0 筆；
+  加上 unitId=UNIT01011 後取得 80 筆）。普宜加上 UNIT01071 結果不變（33 筆）。
+- domain/zenclass_sync.js：fetchAttendRecords 必帶 unitId（缺少時直接擋下，不再默默查普宜）
+- domain/zenclass_audit.js、zenclass_roster_check.js 與後台三個面板：傳入 CONFIG.UNIT_ID
+- ui/admin/panel_classes.js：綁定代碼的「掃描猜號碼」也帶 unitId，只會找到自己精舍的班
+- grabber/node_syncer/sync.js：現場電腦自動同步一併修正（已安裝的精舍需換新版 sync.js）
+- 單元測試補上 unitId 檢查；畫面測試以非普宜單位代碼模擬，同步／稽核／名單核對／櫃台皆正常
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01WyNG4EYi3Y7uc3S7H4kCJN
